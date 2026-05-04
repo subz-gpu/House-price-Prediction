@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Housing Valuation | AI Predictor</title>
+    <!-- Google Fonts: Inter for that clean, modern SaaS look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1; /* Modern Indigo */
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --bg-canvas: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-heading: #0f172a;
+            --text-body: #475569;
+            --border: #e2e8f0;
+            --input-focus: #c7d2fe;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-body);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            padding: 40px;
+            color: white;
+            text-align: center;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .hero p {
+            margin: 8px 0 0;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .content-padding {
+            padding: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-heading);
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            appearance: none;
+            background-color: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--text-heading);
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--input-focus);
+        }
+
+        input::placeholder {
+            color: #cbd5e1;
+        }
+
+        .btn-submit {
+            grid-column: span 2;
+            background-color: var(--primary);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            margin-top: 12px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        /* Result Section */
+        .result-container {
+            margin-top: 32px;
+            padding: 24px;
+            border-radius: 16px;
+            background-color: #f8fafc;
+            border: 2px dashed var(--border);
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .result-label {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--text-body);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+            .btn-submit { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="hero">
+        <h1>Housing Intelligence Unit</h1>
+        <p>Predict district median house values with Scikit-Learn</p>
+    </div>
+
+    <div class="content-padding">
+        <form id="predictionForm" action="/predict" method="POST">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Longitude</label>
+                    <input type="number" step="any" name="longitude" placeholder="-122.23" required>
+                </div>
+                <div class="form-group">
+                    <label>Latitude</label>
+                    <input type="number" step="any" name="latitude" placeholder="37.88" required>
+                </div>
+                <div class="form-group">
+                    <label>Median Age</label>
+                    <input type="number" name="housing_median_age" placeholder="25" required>
+                </div>
+                <div class="form-group">
+                    <label>Median Income ($10k)</label>
+                    <input type="number" step="any" name="median_income" placeholder="4.52" required>
+                </div>
+                <div class="form-group">
+                    <label>Total Rooms</label>
+                    <input type="number" name="total_rooms" placeholder="1500" required>
+                </div>
+                <div class="form-group">
+                    <label>Total Bedrooms</label>
+                    <input type="number" name="total_bedrooms" placeholder="300" required>
+                </div>
+                <div class="form-group">
+                    <label>Population</label>
+                    <input type="number" name="population" placeholder="800" required>
+                </div>
+                <div class="form-group">
+                    <label>Households</label>
+                    <input type="number" name="households" placeholder="250" required>
+                </div>
+                <div class="form-group full-width">
+                    <label>Ocean Proximity</label>
+                    <select name="ocean_proximity" required>
+                        <option value="" disabled selected>Select location type...</option>
+                        <option value="<1H OCEAN">&lt;1H Ocean</option>
+                        <option value="INLAND">Inland</option>
+                        <option value="NEAR OCEAN">Near Ocean</option>
+                        <option value="NEAR BAY">Near Bay</option>
+                        <option value="ISLAND">Island</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit" id="loaderBtn">Run Analysis</button>
+            </div>
+        </form>
+
+        {% if prediction %}
+        <div class="result-container">
+            <span class="result-label">Model Prediction</span>
+            <h2 class="result-value">{{ prediction }}</h2>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('predictionForm');
+    const btn = document.getElementById('loaderBtn');
+
+    form.onsubmit = () => {
+        btn.innerHTML = "Processing Data...";
+        btn.style.opacity = "0.8";
+    };
+</script>
+
+</body>
+</html>
